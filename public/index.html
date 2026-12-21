@@ -66,8 +66,8 @@ input[type=text],input[type=email],textarea{width:100%;padding:12px 14px;border:
 <div class="chips months" id="months"></div>
 <p class="hint">Today is late December 2026, so most of 2026 has already passed. The months below are for whichever year you picked.</p>
 
-<label class="t" for="place">Where should we meet? <span style="font-weight:400;color:var(--mute)">(host city or venue)</span></label>
-<input type="text" id="place" maxlength="80" placeholder="e.g. our hometown, or a resort near the city">
+<label class="t">Where should we meet? <span style="font-weight:400;color:var(--mute)">(tick all that suit)</span></label>
+<div class="chips" id="places"></div>
 
 <label class="t">Our class is small. Who should come?</label>
 <div class="chips" id="fams"></div>
@@ -77,7 +77,7 @@ input[type=text],input[type=email],textarea{width:100%;padding:12px 14px;border:
 <p class="hint">Organizing means helping with dates, bookings or reminding people.</p>
 
 <label class="t" for="note">Anything else? <span style="font-weight:400;color:var(--mute)">(optional)</span></label>
-<textarea id="note" rows="2" maxlength="300" placeholder="City preference, ideas, who else to invite…"></textarea>
+<textarea id="note" rows="2" maxlength="300" placeholder="Another city or venue, ideas, who else to invite…"></textarea>
 
 <button class="go" id="go" type="submit" disabled>Save my answer</button>
 <p id="msg" role="status">Connecting…</p>
@@ -120,6 +120,8 @@ const YEARS=[["2026","Yes, in 2026"],["2027","Yes, in 2027"],["either","Either y
 const MONTHS=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 const $=i=>document.getElementById(i);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+const PLACES=[["Delhi","Delhi"],["Gurugram","Gurugram"],["Noida","Noida"],["Rohtak","Rohtak"],["Anywhere","Anywhere is fine"]];
+$("places").innerHTML=PLACES.map(([v,l])=>`<label><input type="checkbox" name="pl" id="pl-${v}" value="${v}"><span>${l}</span></label>`).join("");
 const FAMS=[["solo","Just us classmates"],["family","With families"],["either","Either is fine"]];
 const HELPS=[["organize","I can help organize"],["no","Not this time"]];
 const chips=(el,name,list)=>{$(el).innerHTML=list.map(([v,l])=>`<label><input type="radio" name="${name}" id="${name}-${v}" value="${v}"><span>${l}</span></label>`).join("")};
@@ -135,9 +137,8 @@ function render(){
  const mc=MONTHS.map(m=>[m,rows.filter(r=>r.year!=="no"&&(r.months||[]).includes(m)).length]);
  bars($("ybars"),yc);bars($("mbars"),mc);
  bars($("fbars"),FAMS.map(([v,l])=>[l,rows.filter(r=>r.fam===v).length]));
- const pc={};rows.forEach(r=>{const p=String(r.place||"").trim();if(!p)return;const k=p.toLowerCase();(pc[k]??={l:p,n:0}).n++;});
- const pl=Object.values(pc).sort((a,b)=>b.n-a.n).slice(0,8).map(x=>[x.l,x.n]);
- if(pl.length)bars($("pbars"),pl);else $("pbars").innerHTML=`<p class="hint" style="margin:0">No suggestions yet.</p>`;
+ const pl=PLACES.map(([v,l])=>[l,rows.filter(r=>(r.places||[]).includes(v)).length]);
+ bars($("pbars"),pl);
  const hl=Object.fromEntries(HELPS),vols=rows.filter(r=>r.help&&r.help!=="no");
  $("vols").innerHTML=vols.length?vols.map(r=>`<li><strong>${esc(r.name)}</strong><small>${esc(hl[r.help]||"")}</small></li>`).join(""):`<li><small>No volunteers yet. Could it be you?</small></li>`;
  const yes=rows.filter(r=>r.year!=="no").length;
@@ -146,20 +147,20 @@ function render(){
  else $("lead").textContent="No answers yet. Be the first!";
  $("pcount").textContent=`Who's answered (${rows.length})`;
  const yl=Object.fromEntries(YEARS);
- $("ppl").innerHTML=[...rows].sort((a,b)=>String(a.name).localeCompare(String(b.name))).map(r=>`<li><strong>${esc(r.name)}</strong> · ${esc(yl[r.year]||"")}<small>${esc((r.months||[]).join(", ")||"No months picked")}${r.place?" · 📍 "+esc(r.place):""}${r.fam?" · "+esc(Object.fromEntries(FAMS)[r.fam]||""):""}${r.help&&r.help!=="no"?" · "+esc(Object.fromEntries(HELPS)[r.help]||""):""}${r.note?" · "+esc(r.note):""}</small></li>`).join("");
+ $("ppl").innerHTML=[...rows].sort((a,b)=>String(a.name).localeCompare(String(b.name))).map(r=>`<li><strong>${esc(r.name)}</strong> · ${esc(yl[r.year]||"")}<small>${esc((r.months||[]).join(", ")||"No months picked")}${(r.places||[]).length?" · 📍 "+esc(r.places.map(v=>Object.fromEntries(PLACES)[v]||v).join(", ")):r.place?" · 📍 "+esc(r.place):""}${r.fam?" · "+esc(Object.fromEntries(FAMS)[r.fam]||""):""}${r.help&&r.help!=="no"?" · "+esc(Object.fromEntries(HELPS)[r.help]||""):""}${r.note?" · "+esc(r.note):""}</small></li>`).join("");
 }
 render();
 
 const nk=n=>String(n||"").trim().replace(/\s+/g," ").toLowerCase();
 function fillFrom(r){
- $("note").value=r.note||"";$("place").value=r.place||"";
+ $("note").value=r.note||"";(r.places||[]).forEach(v=>{const c=$("pl-"+v);if(c)c.checked=true});
  document.querySelectorAll("#f input[type=radio],#f input[type=checkbox]").forEach(c=>c.checked=false);
  const y=$("yr-"+r.year);if(y)y.checked=true;["fam","help"].forEach(k=>{const c=r[k]&&$(k+"-"+r[k]);if(c)c.checked=true});(r.months||[]).forEach(m=>{const c=$("mo-"+m);if(c)c.checked=true});
  $("go").textContent="Update my answer";}
 // The form always opens empty, so a shared phone never shows the last person's answers.
 let tried=true;
 function fillMine(){if(tried)return;tried=true;const r=rows.find(x=>x.mine);if(!r||$("name").value)return;
- $("name").value=r.name||"";$("email").value=r.email||"";$("note").value=r.note||"";$("place").value=r.place||"";
+ $("name").value=r.name||"";$("email").value=r.email||"";$("note").value=r.note||"";(r.places||[]).forEach(v=>{const c=$("pl-"+v);if(c)c.checked=true});
  const y=$("yr-"+r.year);if(y)y.checked=true;["fam","help"].forEach(k=>{const c=r[k]&&$(k+"-"+r[k]);if(c)c.checked=true});(r.months||[]).forEach(m=>{const c=$("mo-"+m);if(c)c.checked=true});
  $("go").textContent="Update my answer";}
 
@@ -172,7 +173,7 @@ $("f").addEventListener("submit",async e=>{e.preventDefault();
  if(!okC){$("msg").textContent="Please add a valid email or phone number.";return}
  if(!year){$("msg").textContent="Please pick whether you're interested.";return}
  $("go").disabled=true;$("msg").textContent="Saving…";
- try{const r=await fetch("/api/vote",{method:"POST",headers:{"Content-Type":"application/json","X-Voter":me},body:JSON.stringify({name,contact:email,year,months,place:$("place").value.trim(),fam:document.querySelector("input[name=fam]:checked")?.value||"",help:document.querySelector("input[name=help]:checked")?.value||"",note:$("note").value.trim()})});
+ try{const r=await fetch("/api/vote",{method:"POST",headers:{"Content-Type":"application/json","X-Voter":me},body:JSON.stringify({name,contact:email,year,months,places:[...document.querySelectorAll("input[name=pl]:checked")].map(c=>c.value),fam:document.querySelector("input[name=fam]:checked")?.value||"",help:document.querySelector("input[name=help]:checked")?.value||"",note:$("note").value.trim()})});
   if(!r.ok)throw 0;const j=await r.json();tried=true;$("f").reset();$("go").textContent="Save my answer";$("msg").scrollIntoView({block:"center",behavior:"smooth"});$("msg").textContent=j.updated?"Updated your answer — no duplicate created. Thanks!":"Saved! Thanks — to change it later, enter the same email or phone number again.";load();}
  catch(err){$("msg").textContent="Couldn't save. Check your connection and try again.";}
  $("go").disabled=false;});

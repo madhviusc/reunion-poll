@@ -14,6 +14,7 @@ const MAX_ENTRIES = 1000;
 
 const YEARS = ["2026", "2027", "either", "no"];
 const MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const PLACES = ["Delhi", "Gurugram", "Noida", "Rohtak", "Anywhere"];
 const FAMS = ["", "solo", "family", "either"];
 const HELPS = ["", "organize", "no"];
 
@@ -99,7 +100,7 @@ http.createServer(async (req, res) => {
         name,
         year: b.year,
         months: b.year === "no" ? [] : (Array.isArray(b.months) ? b.months.filter(m => MONTHS.includes(m)) : []),
-        place: str(b.place, 80),
+        places: Array.isArray(b.places) ? PLACES.filter(p => b.places.includes(p)) : [],
         fam: FAMS.includes(b.fam) ? b.fam : "",
         help: HELPS.includes(b.help) ? b.help : "",
         note: str(b.note, 300),
@@ -121,7 +122,7 @@ http.createServer(async (req, res) => {
       if (!ADMIN_KEY || url.searchParams.get("key") !== ADMIN_KEY) return send(res, 403, { error: "forbidden" });
       const q = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
       const rows = [["Name","Email or phone","Year","Months","Where","Who comes","Help","Note","Updated"].map(q).join(",")]
-        .concat(Object.values(votes).map(v => [v.name, v.email || "", v.year, v.months.join(" "), v.place, v.fam, v.help, v.note, new Date(v.at).toISOString()].map(q).join(",")));
+        .concat(Object.values(votes).map(v => [v.name, v.email || "", v.year, v.months.join(" "), (v.places || []).join(" ") || v.place || "", v.fam, v.help, v.note, new Date(v.at).toISOString()].map(q).join(",")));
       return send(res, 200, rows.join("\n"), "text/csv; charset=utf-8");
     }
     if (url.pathname === "/" || url.pathname === "/index.html") {
