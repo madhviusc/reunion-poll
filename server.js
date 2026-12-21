@@ -109,9 +109,26 @@ http.createServer(async (req, res) => {
       save();
       return send(res, 200, { ok: true, updated });
     }
+    // Organizer page (asks for ADMIN_KEY in the page, never in the address).
+    if (url.pathname === "/admin") {
+      return send(res, 200, fs.readFileSync(path.join(__dirname, "public", "admin.html")), "text/html; charset=utf-8");
+    }
+    const adminOk = () => ADMIN_KEY && (req.headers["x-admin-key"] === ADMIN_KEY || url.searchParams.get("key") === ADMIN_KEY);
+    // Organizer only: every entry with contact details.
+    if (url.pathname === "/api/admin/votes" && req.method === "GET") {
+      if (!adminOk()) return send(res, 403, { error: "forbidden" });
+      return send(res, 200, Object.entries(votes).map(([k, { voter, ...v }]) => ({ ...v, id: hash(k) })).sort((a, b) => b.at - a.at));
+    }
+    // Organizer only: remove every entry.
+    if (url.pathname === "/api/admin/votes" && req.method === "DELETE") {
+      if (!adminOk()) return send(res, 403, { error: "forbidden" });
+      const n = Object.keys(votes).length;
+      votes = {}; save();
+      return send(res, 200, { ok: true, removed: n });
+    }
     // Organizer only: remove an entry  ->  DELETE /api/votes/<id>?key=ADMIN_KEY
     if (url.pathname.startsWith("/api/votes/") && req.method === "DELETE") {
-      if (!ADMIN_KEY || url.searchParams.get("key") !== ADMIN_KEY) return send(res, 403, { error: "forbidden" });
+      if (!adminOk()) return send(res, 403, { error: "forbidden" });
       const id = url.pathname.split("/").pop();
       const k = Object.keys(votes).find(k => hash(k) === id);
       if (k) { delete votes[k]; save(); }

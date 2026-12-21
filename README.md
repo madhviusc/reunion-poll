@@ -14,5 +14,9 @@ again with the same one updates their answer instead of adding a second entry.
    - `ADMIN_KEY=<any secret word>`  (for the organizer tools below)
 
 ## Organizer tools
-- Download all answers: `https://<your-domain>/export.csv?key=<ADMIN_KEY>`
-- Remove an entry: `DELETE https://<your-domain>/api/votes/<id>?key=<ADMIN_KEY>`
+Open `https://<your-domain>/admin` and enter your `ADMIN_KEY`. From there you can:
+- see everyone's answers with their email or phone number,
+- delete one answer, or delete all answers,
+- download everything as a spreadsheet.
+
+Visitors only see names and answers on the poll page; they can't see contacts or delete anything.

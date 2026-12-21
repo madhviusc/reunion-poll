@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Reunion poll · organizer</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff8ec,#1a1410);--card:light-dark(#fff,#271e17);--ink:light-dark(#2a1a0e,#fbeee0);--mute:light-dark(#7a6656,#bfae9e);--sun:#f5a524;--acc:#e2553b;--line:light-dark(#ecdcc6,#3d3025)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif}
+header{background:var(--sun);color:#2a1a0e;padding:24px 16px}
+header h1{font:600 clamp(26px,5vw,38px)/1.1 Fredoka,Nunito,sans-serif;margin:0 auto;max-width:1100px}
+main{max-width:1100px;margin:0 auto;padding:20px 16px 48px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:16px}
+input{font:inherit;font-size:16px;padding:10px 12px;border:2px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);flex:1 1 220px}
+button,a.btn{font:inherit;font-weight:700;min-height:44px;padding:0 18px;border-radius:999px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+button.go{background:var(--sun);border-color:var(--sun);color:#2a1a0e}
+button.danger{background:var(--acc);border-color:var(--acc);color:#fff}
+button.small{min-height:36px;padding:0 12px;font-size:14px}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+#msg{font-weight:600;min-height:1.5em}
+.names{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 20px;padding:0;list-style:none}
+.names li{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-weight:600}
+.scroll{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:14px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:10px 12px;border-top:1px solid var(--line);vertical-align:top}
+th{border-top:0;color:var(--mute);font-weight:700;white-space:nowrap}
+small{color:var(--mute)}
+#confirm{display:none;background:var(--card);border:2px solid var(--acc);border-radius:14px;padding:16px;margin-bottom:16px}
+#confirm p{margin:0 0 12px}
+</style>
+</head>
+<body>
+<header><h1>Reunion poll · organizer</h1></header>
+<main>
+<form class="bar" id="login">
+  <input type="password" id="key" placeholder="Your ADMIN_KEY" autocomplete="current-password" aria-label="Admin key">
+  <button class="go" type="submit">Show answers</button>
+</form>
+<p id="msg" role="status"></p>
+
+<section id="panel" hidden>
+  <div class="bar">
+    <strong id="count" style="font-size:20px;flex:1 1 auto"></strong>
+    <button type="button" id="dl">Download spreadsheet</button>
+    <button type="button" class="danger" id="clear">Delete all answers</button>
+  </div>
+  <div id="confirm" role="alertdialog" aria-labelledby="cq">
+    <p id="cq"><strong>Delete every answer?</strong> Names, emails, phone numbers and votes will be gone for good. This can't be undone.</p>
+    <button type="button" class="danger" id="yes">Yes, delete everything</button>
+    <button type="button" id="no">Cancel</button>
+  </div>
+  <h2 style="font:600 20px Fredoka,Nunito,sans-serif;margin:8px 0 4px">Who has answered</h2>
+  <ul class="names" id="names"></ul>
+  <div class="scroll">
+    <table>
+      <thead><tr><th>Name</th><th>Email or phone</th><th>Year</th><th>Months</th><th>Where</th><th>Who comes</th><th>Help</th><th>Note</th><th>Updated</th><th></th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </div>
+</section>
+</main>
+<script>
+{
+const $ = i => document.getElementById(i);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+const YEAR = {"2026":"2026","2027":"2027","either":"Either","no":"Can't make it"};
+const FAM = {solo:"Just us",family:"With families",either:"Either"};
+const HELP = {organize:"Will organize",no:"—"};
+let key = "";
+try { key = sessionStorage.getItem("reunionAdmin") || ""; } catch (e) {}
+
+async function api(method, path) {
+  const r = await fetch(path, { method, headers: { "X-Admin-Key": key } });
+  if (r.status === 403) throw new Error("wrong");
+  if (!r.ok) throw new Error("fail");
+  return r;
+}
+async function load() {
+  try {
+    const rows = await (await api("GET", "/api/admin/votes")).json();
+    $("panel").hidden = false; $("login").hidden = true; $("msg").textContent = "";
+    $("count").textContent = rows.length + (rows.length === 1 ? " answer" : " answers");
+    $("names").innerHTML = rows.length ? rows.map(r => `<li>${esc(r.name)}</li>`).join("") : "<li>No one yet</li>";
+    $("rows").innerHTML = rows.map(r => `<tr><td><strong>${esc(r.name)}</strong></td><td>${esc(r.email || "")}</td><td>${esc(YEAR[r.year] || r.year)}</td><td>${esc((r.months || []).join(", "))}</td><td>${esc((r.places || []).join(", ") || r.place || "")}</td><td>${esc(FAM[r.fam] || "")}</td><td>${esc(HELP[r.help] || "")}</td><td>${esc(r.note || "")}</td><td><small>${esc(new Date(r.at).toLocaleString())}</small></td><td><button type="button" class="small" data-id="${esc(r.id)}" data-name="${esc(r.name)}">Delete</button></td></tr>`).join("");
+  } catch (e) {
+    $("panel").hidden = true; $("login").hidden = false;
+    $("msg").textContent = e.message === "wrong" ? "That key didn't match ADMIN_KEY in Railway." : (key ? "Couldn't load answers. Try again." : "");
+    if (e.message === "wrong") { key = ""; try { sessionStorage.removeItem("reunionAdmin"); } catch (x) {} }
+  }
+}
+$("login").addEventListener("submit", e => {
+  e.preventDefault(); key = $("key").value.trim(); if (!key) return;
+  try { sessionStorage.setItem("reunionAdmin", key); } catch (x) {}
+  $("key").value = ""; load();
+});
+$("clear").addEventListener("click", () => { $("confirm").style.display = "block"; $("yes").focus(); });
+$("no").addEventListener("click", () => { $("confirm").style.display = "none"; });
+$("yes").addEventListener("click", async () => {
+  $("confirm").style.display = "none";
+  try { const j = await (await api("DELETE", "/api/admin/votes")).json(); $("msg").textContent = `Deleted ${j.removed} answer${j.removed === 1 ? "" : "s"}.`; } catch (e) { $("msg").textContent = "Couldn't delete. Try again."; }
+  load();
+});
+$("rows").addEventListener("click", async e => {
+  const b = e.target.closest("button[data-id]"); if (!b) return;
+  if (b.dataset.armed !== "1") { b.dataset.armed = "1"; b.textContent = "Sure?"; b.classList.add("danger"); return; }
+  try { await api("DELETE", "/api/votes/" + encodeURIComponent(b.dataset.id)); $("msg").textContent = `Deleted ${b.dataset.name}'s answer.`; } catch (x) { $("msg").textContent = "Couldn't delete. Try again."; }
+  load();
+});
+$("dl").addEventListener("click", async () => {
+  try {
+    const blob = await (await api("GET", "/export.csv")).blob();
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "reunion-answers.csv"; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  } catch (e) { $("msg").textContent = "Couldn't download. Try again."; }
+});
+if (key) load();
+}
+</script>
+</body>
+</html>
