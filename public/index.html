@@ -156,7 +156,8 @@ function fillFrom(r){
  document.querySelectorAll("#f input[type=radio],#f input[type=checkbox]").forEach(c=>c.checked=false);
  const y=$("yr-"+r.year);if(y)y.checked=true;["fam","help"].forEach(k=>{const c=r[k]&&$(k+"-"+r[k]);if(c)c.checked=true});(r.months||[]).forEach(m=>{const c=$("mo-"+m);if(c)c.checked=true});
  $("go").textContent="Update my answer";}
-let tried=false;
+// The form always opens empty, so a shared phone never shows the last person's answers.
+let tried=true;
 function fillMine(){if(tried)return;tried=true;const r=rows.find(x=>x.mine);if(!r||$("name").value)return;
  $("name").value=r.name||"";$("email").value=r.email||"";$("note").value=r.note||"";$("place").value=r.place||"";
  const y=$("yr-"+r.year);if(y)y.checked=true;["fam","help"].forEach(k=>{const c=r[k]&&$(k+"-"+r[k]);if(c)c.checked=true});(r.months||[]).forEach(m=>{const c=$("mo-"+m);if(c)c.checked=true});
