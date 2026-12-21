@@ -35,7 +35,7 @@ header svg{width:150px;height:auto;flex:none}
 <style>
 .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;margin-top:-14px;box-shadow:0 6px 24px rgb(0 0 0/.06)}
 label.t{display:block;font-weight:700;margin:18px 0 8px}
-input[type=text],textarea{width:100%;padding:12px 14px;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}
+input[type=text],input[type=email],textarea{width:100%;padding:12px 14px;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chips label{cursor:pointer}
 .chips input{position:absolute;opacity:0;pointer-events:none}
@@ -54,6 +54,10 @@ input[type=text],textarea{width:100%;padding:12px 14px;border:2px solid var(--li
 <h2 style="font-size:26px">Your answer</h2>
 <label class="t" for="name">Your name</label>
 <input type="text" id="name" maxlength="60" placeholder="e.g. Reema from 8th grade" autocomplete="name" required>
+
+<label class="t" for="email">Your email or phone number</label>
+<input type="text" id="email" maxlength="120" placeholder="you@example.com or +91 98765 43210" autocomplete="email" required>
+<p class="hint">This keeps one answer per person: use the same email or phone number to change your answer later. Only the organizer sees it.</p>
 
 <label class="t">Are you interested in a reunion?</label>
 <div class="chips" id="years"></div>
@@ -146,8 +150,14 @@ function render(){
 }
 render();
 
+const nk=n=>String(n||"").trim().replace(/\s+/g," ").toLowerCase();
+function fillFrom(r){
+ $("note").value=r.note||"";$("place").value=r.place||"";
+ document.querySelectorAll("#f input[type=radio],#f input[type=checkbox]").forEach(c=>c.checked=false);
+ const y=$("yr-"+r.year);if(y)y.checked=true;["fam","help"].forEach(k=>{const c=r[k]&&$(k+"-"+r[k]);if(c)c.checked=true});(r.months||[]).forEach(m=>{const c=$("mo-"+m);if(c)c.checked=true});
+ $("go").textContent="Update my answer";}
 function fillMine(){const r=rows.find(x=>x.mine);if(!r||$("name").value)return;
- $("name").value=r.name||"";$("note").value=r.note||"";$("place").value=r.place||"";
+ $("name").value=r.name||"";$("email").value=r.email||"";$("note").value=r.note||"";$("place").value=r.place||"";
  const y=$("yr-"+r.year);if(y)y.checked=true;["fam","help"].forEach(k=>{const c=r[k]&&$(k+"-"+r[k]);if(c)c.checked=true});(r.months||[]).forEach(m=>{const c=$("mo-"+m);if(c)c.checked=true});
  $("go").textContent="Update my answer";}
 
@@ -155,10 +165,13 @@ $("f").addEventListener("submit",async e=>{e.preventDefault();
  const name=$("name").value.trim();const year=document.querySelector("input[name=yr]:checked")?.value;
  const months=[...document.querySelectorAll("input[name=mo]:checked")].map(c=>c.value);
  if(!name){$("msg").textContent="Please add your name.";return}
+ const email=$("email").value.trim();
+ const okC=email.includes("@")?/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email):(/^[\d\s()+.-]+$/.test(email)&&email.replace(/\D/g,"").length>=7&&email.replace(/\D/g,"").length<=15);
+ if(!okC){$("msg").textContent="Please add a valid email or phone number.";return}
  if(!year){$("msg").textContent="Please pick whether you're interested.";return}
  $("go").disabled=true;$("msg").textContent="Saving…";
- try{const r=await fetch("/api/vote",{method:"POST",headers:{"Content-Type":"application/json","X-Voter":me},body:JSON.stringify({name,year,months,place:$("place").value.trim(),fam:document.querySelector("input[name=fam]:checked")?.value||"",help:document.querySelector("input[name=help]:checked")?.value||"",note:$("note").value.trim()})});
-  if(!r.ok)throw 0;$("msg").textContent="Saved! Thanks — you can change your answer any time from this phone.";$("go").textContent="Update my answer";load();}
+ try{const r=await fetch("/api/vote",{method:"POST",headers:{"Content-Type":"application/json","X-Voter":me},body:JSON.stringify({name,contact:email,year,months,place:$("place").value.trim(),fam:document.querySelector("input[name=fam]:checked")?.value||"",help:document.querySelector("input[name=help]:checked")?.value||"",note:$("note").value.trim()})});
+  if(!r.ok)throw 0;const j=await r.json();$("msg").textContent=j.updated?"Updated your answer — no duplicate created. Thanks!":"Saved! Thanks — to change it later, use the same email or phone number.";$("go").textContent="Update my answer";load();}
  catch(err){$("msg").textContent="Couldn't save. Check your connection and try again.";}
  $("go").disabled=false;});
 
