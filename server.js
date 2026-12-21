@@ -14,7 +14,7 @@ const MAX_ENTRIES = 1000;
 
 const YEARS = ["2026", "2027", "either", "next", "no"];
 const MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
-const PLACES = ["Delhi", "Gurugram", "Noida", "Rohtak", "Anywhere", "Mars"];
+const PLACES = ["Delhi", "Gurugram", "Noida", "Rohtak", "Anywhere", "Mars", "Heaven", "Hell"];
 const FAMS = ["", "solo", "family", "either"];
 const HELPS = ["", "organize", "no"];
 

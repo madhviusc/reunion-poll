@@ -129,7 +129,7 @@ const YEARS=[["2026","Yes, in 2026"],["2027","Yes, in 2027"],["either","Either y
 const MONTHS=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 const $=i=>document.getElementById(i);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
-const PLACES=[["Delhi","Delhi"],["Gurugram","Gurugram"],["Noida","Noida"],["Rohtak","Rohtak"],["Anywhere","Anywhere is fine"],["Mars","Mars (when it's available) 🚀"]];
+const PLACES=[["Delhi","Delhi"],["Gurugram","Gurugram"],["Noida","Noida"],["Rohtak","Rohtak"],["Anywhere","Anywhere is fine"],["Mars","Mars (when it's available) 🚀"],["Heaven","Heaven 😇"],["Hell","Hell (bring snacks) 😈"]];
 $("places").innerHTML=PLACES.map(([v,l])=>`<label><input type="checkbox" name="pl" id="pl-${v}" value="${v}"><span>${l}</span></label>`).join("");
 const FAMS=[["solo","Just us classmates"],["family","With families"],["either","Either is fine"]];
 const HELPS=[["organize","I can help organize"],["no","Not this time"]];
