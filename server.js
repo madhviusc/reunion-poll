@@ -12,9 +12,9 @@ const FILE = path.join(DATA_DIR, "votes.json");
 const ADMIN_KEY = process.env.ADMIN_KEY || "";
 const MAX_ENTRIES = 1000;
 
-const YEARS = ["2026", "2027", "either", "no"];
+const YEARS = ["2026", "2027", "either", "next", "no"];
 const MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
-const PLACES = ["Delhi", "Gurugram", "Noida", "Rohtak", "Anywhere"];
+const PLACES = ["Delhi", "Gurugram", "Noida", "Rohtak", "Anywhere", "Mars"];
 const FAMS = ["", "solo", "family", "either"];
 const HELPS = ["", "organize", "no"];
 
@@ -99,7 +99,7 @@ http.createServer(async (req, res) => {
         voter,
         name,
         year: b.year,
-        months: b.year === "no" ? [] : (Array.isArray(b.months) ? b.months.filter(m => MONTHS.includes(m)) : []),
+        months: (b.year === "no" || b.year === "next") ? [] : (Array.isArray(b.months) ? b.months.filter(m => MONTHS.includes(m)) : []),
         places: Array.isArray(b.places) ? PLACES.filter(p => b.places.includes(p)) : [],
         fam: FAMS.includes(b.fam) ? b.fam : "",
         help: HELPS.includes(b.help) ? b.help : "",

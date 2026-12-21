@@ -98,7 +98,7 @@ input[type=text],input[type=email],textarea{width:100%;padding:12px 14px;border:
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px;margin-top:16px}
 .box{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
 .box h3{margin:0 0 12px;font-size:17px}
-.row{display:grid;grid-template-columns:5.5em minmax(0,1fr) 2em;gap:10px;align-items:center;margin:7px 0;font-size:15px}
+.row{display:grid;grid-template-columns:minmax(5.5em,11em) minmax(0,1fr) 2em;gap:10px;align-items:center;margin:7px 0;font-size:15px}
 .bar{height:16px;border-radius:8px;background:var(--sunk);overflow:hidden}
 .bar i{display:block;height:100%;background:var(--sun);border-radius:8px}
 .row.top .bar i{background:var(--acc)}
@@ -125,11 +125,11 @@ ul.ppl small{display:block;color:var(--mute)}
 
 <script>
 {
-const YEARS=[["2026","Yes, in 2026"],["2027","Yes, in 2027"],["either","Either year"],["no","Can't make it"]];
+const YEARS=[["2026","Yes, in 2026"],["2027","Yes, in 2027"],["either","Either year"],["next","In our next incarnation 🙏"],["no","Can't make it"]];
 const MONTHS=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 const $=i=>document.getElementById(i);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
-const PLACES=[["Delhi","Delhi"],["Gurugram","Gurugram"],["Noida","Noida"],["Rohtak","Rohtak"],["Anywhere","Anywhere is fine"]];
+const PLACES=[["Delhi","Delhi"],["Gurugram","Gurugram"],["Noida","Noida"],["Rohtak","Rohtak"],["Anywhere","Anywhere is fine"],["Mars","Mars (when it's available) 🚀"]];
 $("places").innerHTML=PLACES.map(([v,l])=>`<label><input type="checkbox" name="pl" id="pl-${v}" value="${v}"><span>${l}</span></label>`).join("");
 const FAMS=[["solo","Just us classmates"],["family","With families"],["either","Either is fine"]];
 const HELPS=[["organize","I can help organize"],["no","Not this time"]];
@@ -143,14 +143,14 @@ const bars=(el,items)=>{const max=Math.max(1,...items.map(x=>x[1]));const top=Ma
  el.innerHTML=items.map(([l,n])=>`<div class="row${n&&n===top?" top":""}"><span>${esc(l)}</span><div class="bar"><i style="width:${n/max*100}%"></i></div><b>${n}</b></div>`).join("");};
 function render(){
  const yc=YEARS.map(([v,l])=>[l,rows.filter(r=>r.year===v).length]);
- const mc=MONTHS.map(m=>[m,rows.filter(r=>r.year!=="no"&&(r.months||[]).includes(m)).length]);
+ const mc=MONTHS.map(m=>[m,rows.filter(r=>r.year!=="no"&&r.year!=="next"&&(r.months||[]).includes(m)).length]);
  bars($("ybars"),yc);bars($("mbars"),mc);
  bars($("fbars"),FAMS.map(([v,l])=>[l,rows.filter(r=>r.fam===v).length]));
  const pl=PLACES.map(([v,l])=>[l,rows.filter(r=>(r.places||[]).includes(v)).length]);
  bars($("pbars"),pl);
  const hl=Object.fromEntries(HELPS),vols=rows.filter(r=>r.help&&r.help!=="no");
  $("vols").innerHTML=vols.length?vols.map(r=>`<li><strong>${esc(r.name)}</strong><small>${esc(hl[r.help]||"")}</small></li>`).join(""):`<li><small>No volunteers yet. Could it be you?</small></li>`;
- const yes=rows.filter(r=>r.year!=="no").length;
+ const yes=rows.filter(r=>r.year!=="no"&&r.year!=="next").length;
  if(rows.length){const bm=[...mc].sort((a,b)=>b[1]-a[1]).filter(x=>x[1]).slice(0,2).map(x=>x[0]);
   $("lead").textContent=`${yes} of ${rows.length} ${rows.length===1?"friend is":"friends are"} in`+(bm.length?`. Most popular so far: ${bm.join(" and ")}.`:".");}
  else $("lead").textContent="No answers yet. Be the first!";
