@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Childhood friends reunion poll</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff8ec,#1a1410);--card:light-dark(#ffffff,#271e17);--ink:light-dark(#2a1a0e,#fbeee0);--mute:light-dark(#7a6656,#bfae9e);--sun:#f5a524;--sunk:light-dark(#ffe6b8,#4a3518);--acc:#e2553b;--line:light-dark(#ecdcc6,#3d3025)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Fredoka,Nunito,sans-serif;line-height:1.05;margin:0}
+main{max-width:1000px;margin:0 auto;padding:0 16px 48px}
+button,input,textarea{font:inherit;font-size:16px}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--sun);color:#2a1a0e;padding:36px 16px 30px}
+header div{max-width:1000px;margin:0 auto;display:flex;gap:20px;align-items:center;flex-wrap:wrap}
+header h1{font-size:clamp(32px,6vw,50px);flex:1 1 300px}
+header p{margin:10px 0 0;font-size:17px;max-width:60ch}
+header svg{width:150px;height:auto;flex:none}
+</style>
+<header><div>
+<section style="flex:1 1 300px"><h1>Let's get the old gang back together</h1>
+<p>Tell us if you're in for a reunion in 2026 or 2027, and tick every month that could work for you.</p></section>
+<svg viewBox="0 0 160 110" aria-hidden="true"><circle cx="40" cy="45" r="16" fill="#2a1a0e"/><rect x="24" y="62" width="32" height="40" rx="12" fill="#e2553b"/><circle cx="80" cy="38" r="16" fill="#2a1a0e"/><rect x="64" y="55" width="32" height="47" rx="12" fill="#fff"/><circle cx="120" cy="45" r="16" fill="#2a1a0e"/><rect x="104" y="62" width="32" height="40" rx="12" fill="#3b6fe2"/><path d="M56 70 L64 66 M96 66 L104 70" stroke="#2a1a0e" stroke-width="5" stroke-linecap="round"/></svg>
+</div></header>
+
+<style>
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;margin-top:-14px;box-shadow:0 6px 24px rgb(0 0 0/.06)}
+label.t{display:block;font-weight:700;margin:18px 0 8px}
+input[type=text],textarea{width:100%;padding:12px 14px;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips label{cursor:pointer}
+.chips input{position:absolute;opacity:0;pointer-events:none}
+.chips span{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:2px solid var(--line);border-radius:999px;font-weight:600}
+.chips input:checked+span{background:var(--sun);border-color:var(--sun);color:#2a1a0e}
+.chips input:focus-visible+span{outline:3px solid var(--acc);outline-offset:2px}
+.months{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px}
+.months span{justify-content:center;width:100%}
+.go{margin-top:22px;min-height:48px;padding:0 26px;border:0;border-radius:999px;background:var(--acc);color:#fff;font-weight:700;cursor:pointer}
+.go:disabled{opacity:.5;cursor:default}
+#msg{margin:12px 0 0;font-weight:600}
+.hint{color:var(--mute);font-size:14px;margin:6px 0 0}
+</style>
+<main>
+<form class="card" id="f">
+<h2 style="font-size:26px">Your answer</h2>
+<label class="t" for="name">Your name</label>
+<input type="text" id="name" maxlength="60" placeholder="e.g. Priya from 5th grade" autocomplete="name" required>
+
+<label class="t">Are you interested in a reunion?</label>
+<div class="chips" id="years"></div>
+
+<label class="t">Which months work for you? <span style="font-weight:400;color:var(--mute)">(tick all that suit)</span></label>
+<div class="chips months" id="months"></div>
+<p class="hint">Today is late December 2026, so most of 2026 has already passed. The months below are for whichever year you picked.</p>
+
+<label class="t" for="place">Where should we meet? <span style="font-weight:400;color:var(--mute)">(host city or venue)</span></label>
+<input type="text" id="place" maxlength="80" placeholder="e.g. our hometown, or a resort near the city">
+
+<label class="t">Our class is small. Who should come?</label>
+<div class="chips" id="fams"></div>
+
+<label class="t">Would you like to help make it happen?</label>
+<div class="chips" id="helps"></div>
+<p class="hint">Organizing means helping with dates, bookings or reminding people.</p>
+
+<label class="t" for="note">Anything else? <span style="font-weight:400;color:var(--mute)">(optional)</span></label>
+<textarea id="note" rows="2" maxlength="300" placeholder="City preference, ideas, who else to invite…"></textarea>
+
+<button class="go" id="go" type="submit" disabled>Save my answer</button>
+<p id="msg" role="status">Connecting…</p>
+</form>
+
+<style>
+.res{margin-top:36px}
+.res h2{font-size:30px;margin-bottom:6px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px;margin-top:16px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
+.box h3{margin:0 0 12px;font-size:17px}
+.row{display:grid;grid-template-columns:5.5em minmax(0,1fr) 2em;gap:10px;align-items:center;margin:7px 0;font-size:15px}
+.bar{height:16px;border-radius:8px;background:var(--sunk);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--sun);border-radius:8px}
+.row.top .bar i{background:var(--acc)}
+.row b{text-align:end}
+ul.ppl{list-style:none;margin:0;padding:0}
+ul.ppl li{padding:10px 0;border-top:1px solid var(--line)}
+ul.ppl li:first-child{border-top:0}
+ul.ppl small{display:block;color:var(--mute)}
+#lead{font-size:18px;margin:0}
+</style>
+<section class="res">
+<h2>What everyone said</h2>
+<p id="lead">No answers yet. Be the first!</p>
+<div class="grid">
+<div class="box"><h3>Year</h3><div id="ybars"></div></div>
+<div class="box"><h3>Favourite months</h3><div id="mbars"></div></div>
+<div class="box"><h3>Where to meet</h3><div id="pbars"></div></div>
+<div class="box"><h3>Just us or with families?</h3><div id="fbars"></div></div>
+<div class="box"><h3>Ready to help organize</h3><ul class="ppl" id="vols"></ul></div>
+</div>
+<div class="box" style="margin-top:18px"><h3 id="pcount">Who's answered</h3><ul class="ppl" id="ppl"></ul></div>
+</section>
+</main>
+
+<script>
+{
+const YEARS=[["2026","Yes, in 2026"],["2027","Yes, in 2027"],["either","Either year"],["no","Can't make it"]];
+const MONTHS=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+const FAMS=[["solo","Just us classmates"],["family","With families"],["either","Either is fine"]];
+const HELPS=[["organize","I can help organize"],["no","Not this time"]];
+const chips=(el,name,list)=>{$(el).innerHTML=list.map(([v,l])=>`<label><input type="radio" name="${name}" id="${name}-${v}" value="${v}"><span>${l}</span></label>`).join("")};
+chips("fams","fam",FAMS);chips("helps","help",HELPS);
+$("years").innerHTML=YEARS.map(([v,l])=>`<label><input type="radio" name="yr" id="yr-${v}" value="${v}"><span>${l}</span></label>`).join("");
+$("months").innerHTML=MONTHS.map(m=>`<label><input type="checkbox" name="mo" id="mo-${m}" value="${m}"><span>${m}</span></label>`).join("");
+
+let rows=[];
+const bars=(el,items)=>{const max=Math.max(1,...items.map(x=>x[1]));const top=Math.max(...items.map(x=>x[1]));
+ el.innerHTML=items.map(([l,n])=>`<div class="row${n&&n===top?" top":""}"><span>${esc(l)}</span><div class="bar"><i style="width:${n/max*100}%"></i></div><b>${n}</b></div>`).join("");};
+function render(){
+ const yc=YEARS.map(([v,l])=>[l,rows.filter(r=>r.year===v).length]);
+ const mc=MONTHS.map(m=>[m,rows.filter(r=>r.year!=="no"&&(r.months||[]).includes(m)).length]);
+ bars($("ybars"),yc);bars($("mbars"),mc);
+ bars($("fbars"),FAMS.map(([v,l])=>[l,rows.filter(r=>r.fam===v).length]));
+ const pc={};rows.forEach(r=>{const p=String(r.place||"").trim();if(!p)return;const k=p.toLowerCase();(pc[k]??={l:p,n:0}).n++;});
+ const pl=Object.values(pc).sort((a,b)=>b.n-a.n).slice(0,8).map(x=>[x.l,x.n]);
+ if(pl.length)bars($("pbars"),pl);else $("pbars").innerHTML=`<p class="hint" style="margin:0">No suggestions yet.</p>`;
+ const hl=Object.fromEntries(HELPS),vols=rows.filter(r=>r.help&&r.help!=="no");
+ $("vols").innerHTML=vols.length?vols.map(r=>`<li><strong>${esc(r.name)}</strong><small>${esc(hl[r.help]||"")}</small></li>`).join(""):`<li><small>No volunteers yet. Could it be you?</small></li>`;
+ const yes=rows.filter(r=>r.year!=="no").length;
+ if(rows.length){const bm=[...mc].sort((a,b)=>b[1]-a[1]).filter(x=>x[1]).slice(0,2).map(x=>x[0]);
+  $("lead").textContent=`${yes} of ${rows.length} ${rows.length===1?"friend is":"friends are"} in`+(bm.length?`. Most popular so far: ${bm.join(" and ")}.`:".");}
+ else $("lead").textContent="No answers yet. Be the first!";
+ $("pcount").textContent=`Who's answered (${rows.length})`;
+ const yl=Object.fromEntries(YEARS);
+ $("ppl").innerHTML=[...rows].sort((a,b)=>String(a.name).localeCompare(String(b.name))).map(r=>`<li><strong>${esc(r.name)}</strong> · ${esc(yl[r.year]||"")}<small>${esc((r.months||[]).join(", ")||"No months picked")}${r.place?" · 📍 "+esc(r.place):""}${r.fam?" · "+esc(Object.fromEntries(FAMS)[r.fam]||""):""}${r.help&&r.help!=="no"?" · "+esc(Object.fromEntries(HELPS)[r.help]||""):""}${r.note?" · "+esc(r.note):""}</small></li>`).join("");
+}
+render();
+
+function fillMine(){const r=rows.find(x=>x.mine);if(!r||$("name").value)return;
+ $("name").value=r.name||"";$("note").value=r.note||"";$("place").value=r.place||"";
+ const y=$("yr-"+r.year);if(y)y.checked=true;["fam","help"].forEach(k=>{const c=r[k]&&$(k+"-"+r[k]);if(c)c.checked=true});(r.months||[]).forEach(m=>{const c=$("mo-"+m);if(c)c.checked=true});
+ $("go").textContent="Update my answer";}
+
+$("f").addEventListener("submit",async e=>{e.preventDefault();
+ const name=$("name").value.trim();const year=document.querySelector("input[name=yr]:checked")?.value;
+ const months=[...document.querySelectorAll("input[name=mo]:checked")].map(c=>c.value);
+ if(!name){$("msg").textContent="Please add your name.";return}
+ if(!year){$("msg").textContent="Please pick whether you're interested.";return}
+ $("go").disabled=true;$("msg").textContent="Saving…";
+ try{const r=await fetch("/api/vote",{method:"POST",headers:{"Content-Type":"application/json","X-Voter":me},body:JSON.stringify({name,year,months,place:$("place").value.trim(),fam:document.querySelector("input[name=fam]:checked")?.value||"",help:document.querySelector("input[name=help]:checked")?.value||"",note:$("note").value.trim()})});
+  if(!r.ok)throw 0;$("msg").textContent="Saved! Thanks — you can change your answer any time from this phone.";$("go").textContent="Update my answer";load();}
+ catch(err){$("msg").textContent="Couldn't save. Check your connection and try again.";}
+ $("go").disabled=false;});
+
+let me="";try{me=localStorage.getItem("reunionVoter")||"";}catch(e){}
+if(!me){me=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2));try{localStorage.setItem("reunionVoter",me);}catch(e){}}
+async function load(){try{const r=await fetch("/api/votes",{headers:{"X-Voter":me}});if(!r.ok)throw 0;rows=await r.json();render();fillMine();
+ if(/connecting|couldn't load/i.test($("msg").textContent))$("msg").textContent="";$("go").disabled=false;}
+ catch(e){if(!rows.length)$("msg").textContent="Couldn't load answers right now. Pull down to refresh.";$("go").disabled=false;}}
+load();setInterval(()=>{if(!document.hidden)load()},15000);
+}
+</script>
+</body>
+</html>
