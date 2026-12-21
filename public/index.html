@@ -156,7 +156,8 @@ function fillFrom(r){
  document.querySelectorAll("#f input[type=radio],#f input[type=checkbox]").forEach(c=>c.checked=false);
  const y=$("yr-"+r.year);if(y)y.checked=true;["fam","help"].forEach(k=>{const c=r[k]&&$(k+"-"+r[k]);if(c)c.checked=true});(r.months||[]).forEach(m=>{const c=$("mo-"+m);if(c)c.checked=true});
  $("go").textContent="Update my answer";}
-function fillMine(){const r=rows.find(x=>x.mine);if(!r||$("name").value)return;
+let tried=false;
+function fillMine(){if(tried)return;tried=true;const r=rows.find(x=>x.mine);if(!r||$("name").value)return;
  $("name").value=r.name||"";$("email").value=r.email||"";$("note").value=r.note||"";$("place").value=r.place||"";
  const y=$("yr-"+r.year);if(y)y.checked=true;["fam","help"].forEach(k=>{const c=r[k]&&$(k+"-"+r[k]);if(c)c.checked=true});(r.months||[]).forEach(m=>{const c=$("mo-"+m);if(c)c.checked=true});
  $("go").textContent="Update my answer";}
@@ -171,7 +172,7 @@ $("f").addEventListener("submit",async e=>{e.preventDefault();
  if(!year){$("msg").textContent="Please pick whether you're interested.";return}
  $("go").disabled=true;$("msg").textContent="Saving…";
  try{const r=await fetch("/api/vote",{method:"POST",headers:{"Content-Type":"application/json","X-Voter":me},body:JSON.stringify({name,contact:email,year,months,place:$("place").value.trim(),fam:document.querySelector("input[name=fam]:checked")?.value||"",help:document.querySelector("input[name=help]:checked")?.value||"",note:$("note").value.trim()})});
-  if(!r.ok)throw 0;const j=await r.json();$("msg").textContent=j.updated?"Updated your answer — no duplicate created. Thanks!":"Saved! Thanks — to change it later, use the same email or phone number.";$("go").textContent="Update my answer";load();}
+  if(!r.ok)throw 0;const j=await r.json();tried=true;$("f").reset();$("go").textContent="Save my answer";$("msg").scrollIntoView({block:"center",behavior:"smooth"});$("msg").textContent=j.updated?"Updated your answer — no duplicate created. Thanks!":"Saved! Thanks — to change it later, enter the same email or phone number again.";load();}
  catch(err){$("msg").textContent="Couldn't save. Check your connection and try again.";}
  $("go").disabled=false;});
 
